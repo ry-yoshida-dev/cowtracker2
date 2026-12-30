@@ -1,3 +1,31 @@
+# CoWTracker2: PyTorch inference fork
+
+## Overview
+
+> **Noncommercial research use only.** Everything in this repository and the released weights are under the [FAIR Noncommercial Research License](LICENSE), which forbids using them, or any output or result of them, in connection with commercial uses, and requires passing them on under the same terms. Parts are under the DINOv3 License and the Apache License 2.0 as well, listed in [NOTICE](cowtracker2/graphs/NOTICE).
+
+This fork of [facebookresearch/cowtracker2](https://github.com/facebookresearch/cowtracker2) adds [`cowtracker2.graphs`](cowtracker2/graphs/README.md): typed, export-friendly PyTorch modules (one clip, no batch axis, dynamic numbers of frames and points) that load the released checkpoint, export to ONNX with `torch.onnx.export(dynamo=True)`, and give the tracks of upstream's `track_points`. The rest of the repository is upstream code, unchanged but for `pyproject.toml`; its documentation follows below.
+
+## Installation
+
+```bash
+uv pip install cowtracker2 --extra-index-url https://ry-yoshida-dev.github.io/python-index/simple/
+```
+
+## Usage
+
+Loading, tracking a video and the coordinate conventions are in [cowtracker2/graphs/README.md](cowtracker2/graphs/README.md).
+
+## Development
+
+```bash
+uv sync --extra dev
+uv run pytest               # add --run-slow to compare the released weights with upstream
+uv run ruff check && uv run mypy && uv run basedpyright   # new code only
+```
+
+---
+
 <div align="center">
 
 <h1>CoWTracker2: Motion-Aware Sparse Point Tracking by Warping</h1>
