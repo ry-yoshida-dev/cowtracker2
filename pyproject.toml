@@ -1,29 +1,108 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "cowtracker2"
 version = "0.1.0"
-description = "CoWTracker2: Motion-Aware Sparse Point Tracking by Warping"
-readme = "README.md"
-license = { file = "LICENSE" }
+description = "CoWTracker2 motion-aware point tracking, with export-friendly PyTorch inference modules. Noncommercial research use only."
+readme = "cowtracker2/graphs/README.md"
 authors = [{ name = "Zihang Lai" }, { name = "Tom Monnier" }, { name = "Andrea Vedaldi" }]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
+# The FAIR Noncommercial Research License, which forbids commercial use, covers everything; parts of it are under the
+# DINOv3 License or the Apache License 2.0 as well.
+license = "LicenseRef-FAIR-Noncommercial-Research AND LicenseRef-DINOv3 AND Apache-2.0"
+license-files = [
+  "LICENSE",
+  "cowtracker2/graphs/NOTICE",
+  "cowtracker2/graphs/LICENSE-APACHE",
+  "cowtracker2/graphs/dinov3/LICENSE.md",
+]
+classifiers = ["Intended Audience :: Science/Research"]
+# `cowtracker2.graphs` itself needs torch, numpy, safetensors and OpenCV. timm is needed because importing any part of
+# the package runs upstream's `cowtracker2/__init__.py`, which imports the original model.
 dependencies = [
-    "torch>=2.3",
-    "timm>=1.0",
-    "numpy",
-    "opencv-python-headless",
-    "safetensors",
-    "huggingface_hub",
-    "matplotlib",
-    "Pillow",
+  "torch>=2.6",
+  "numpy>=1.26",
+  "safetensors>=0.4.5",
+  "timm>=1.0",
+  # Not the headless build upstream names: the ry-yoshida-dev packages this one is used with depend on the contrib
+  # build, and both install into the same `cv2` folder.
+  "opencv-contrib-python>=4.10",
 ]
 
+[project.urls]
+Homepage = "https://github.com/ry-yoshida-dev/cowtracker2"
+Upstream = "https://github.com/facebookresearch/cowtracker2"
+
 [project.optional-dependencies]
-demo = ["gradio>=5.0"]
+# What upstream's scripts, visualization and Gradio demo need; they run from a clone.
+demo = ["gradio>=5.0", "huggingface_hub", "matplotlib", "Pillow"]
+dev = [
+  "pytest>=8.0",
+  "onnx>=1.17",
+  "onnxruntime>=1.20",
+  "onnxscript>=0.2",
+  "huggingface_hub>=0.26",
+  "ruff",
+  "mypy",
+  "basedpyright",
+]
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["cowtracker2*"]
+
+[tool.setuptools.package-data]
+cowtracker2 = ["py.typed"]
+
+[tool.uv]
+exclude-newer = "7 days"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "slow: loads the released weights (3.9 GB, up to 6 GB of memory) from the Hugging Face Hub; run with --run-slow",
+]
+
+# Lint and type checking cover the code added by this fork only; upstream files keep their own style.
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+include = ["cowtracker2/graphs/**/*.py", "tests/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "RUF", "ANN", "D", "PT", "C4", "PIE", "RET", "ISC001", "ISC002", "PGH003"]
+# B009/B010 would turn getattr on torch modules into attribute access typed as Tensor | Module.
+ignore = ["D100", "D104", "D105", "D107", "D200", "D205", "B009", "B010"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+
+[tool.mypy]
+files = ["cowtracker2/graphs", "tests"]
+strict = true
+
+[[tool.mypy.overrides]]
+module = [
+  "cowtracker2",
+  "cowtracker2.heads.*",
+  "cowtracker2.model",
+  "cowtracker2.predictor",
+  "cowtracker2.support",
+  "cowtracker2.third_party.*",
+  "onnxruntime",
+  "onnxruntime.*",
+]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[tool.pyright]
+include = ["cowtracker2/graphs", "tests"]
+typeCheckingMode = "strict"
+reportUnknownMemberType = false
+reportMissingTypeStubs = false

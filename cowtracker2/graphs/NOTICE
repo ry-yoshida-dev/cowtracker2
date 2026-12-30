@@ -1,0 +1,25 @@
+cowtracker2.graphs: inference modules of CoWTracker2 (https://github.com/facebookresearch/cowtracker2)
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+NONCOMMERCIAL RESEARCH USE ONLY. These files are derivative works of CoWTracker2, distributed under the terms of the
+FAIR Noncommercial Research License, a copy of which is the file LICENSE at the root of the repository and in the
+metadata of the installed package. It forbids using them, or any output or result of them, "in connection with any
+commercial uses or for any uses other than Noncommercial Research Uses", and requires passing them on under the same
+terms, with a copy of the license.
+
+The files rewrite upstream's code as typed PyTorch modules without a batch axis. Changes were made to all of it. Further
+terms apply to what follows:
+
+- dinov3/, and the encoding of frames in clip_encoding/ that is built from it: rewritten from
+  cowtracker2/third_party/vggt_omega/models/layers, which "may be used and distributed in accordance with the terms of
+  the DINOv3 License Agreement", dinov3/LICENSE.md.
+- The attention and feed-forward layers behind point_refinement/temporal_block.py: rewritten from
+  cowtracker2/third_party/vggt/layers, under the Apache License 2.0 (LICENSE-APACHE), as is the transformer block of
+  timm, https://github.com/huggingface/pytorch-image-models, Copyright 2019 Ross Wightman, which upstream's point
+  refiner takes and dinov3/transformer_block.py computes here.
+- feature_decoding/: rewritten from cowtracker2/third_party/vggt/heads/dpt_head.py, "Inspired by
+  https://github.com/DepthAnything/Depth-Anything-V2", and from cowtracker2/heads/features.py, whose network comes from
+  WAFT, https://github.com/princeton-vl/WAFT.
+
+No weights are included. The released weights are under the FAIR Noncommercial Research License too; their backbone
+builds on VGGT-Omega and DINOv3.
